@@ -18,8 +18,7 @@ export function getWarrantyStatus(purchaseDate: string, warrantyMonths: number):
 }
 
 export function formatExpiryDate(purchaseDate: string, warrantyMonths: number): string {
-  const expiry = getExpiryDate(purchaseDate, warrantyMonths)
-  return format(expiry, 'd MMM yyyy')           // e.g.  15 Jan 2026
+  return format(getExpiryDate(purchaseDate, warrantyMonths), 'd MMM yyyy')
 }
 
 export function formatPurchaseDate(purchaseDate: string): string {
@@ -27,9 +26,9 @@ export function formatPurchaseDate(purchaseDate: string): string {
 }
 
 export function getProgressPercent(purchaseDate: string, warrantyMonths: number): number {
-  const totalDays = warrantyMonths * 30
-  const daysLeft  = getDaysRemaining(purchaseDate, warrantyMonths)
-  const elapsed   = totalDays - Math.max(0, daysLeft)
+  const totalDays  = warrantyMonths * 30
+  const daysLeft   = getDaysRemaining(purchaseDate, warrantyMonths)
+  const elapsed    = totalDays - Math.max(0, daysLeft)
   return Math.min(100, Math.round((elapsed / totalDays) * 100))
 }
 

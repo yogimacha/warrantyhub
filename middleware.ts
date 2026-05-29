@@ -9,7 +9,9 @@ export async function middleware(request: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {
-        getAll() { return request.cookies.getAll() },
+        getAll() {
+          return request.cookies.getAll()
+        },
         setAll(cookiesToSet) {
           cookiesToSet.forEach(({ name, value }) =>
             request.cookies.set(name, value)
@@ -25,17 +27,17 @@ export async function middleware(request: NextRequest) {
 
   const { data: { user } } = await supabase.auth.getUser()
 
-  // If not logged in and trying to access dashboard → redirect to login
-  if (!user && request.nextUrl.pathname.startsWith('/dashboard')) {
+  const isAuthPage = ['/login', '/register'].includes(request.nextUrl.pathname)
+  const isDashboard = request.nextUrl.pathname.startsWith('/dashboard')
+  const isRoot = request.nextUrl.pathname === '/'
+
+  // Not logged in → trying to access dashboard → send to login
+  if (!user && isDashboard) {
     return NextResponse.redirect(new URL('/login', request.url))
   }
 
-  // If logged in and visiting root or auth pages → redirect to dashboard
-  if (user && (
-    request.nextUrl.pathname === '/' ||
-    request.nextUrl.pathname === '/login' ||
-    request.nextUrl.pathname === '/register'
-  )) {
+  // Logged in → visiting login/register/root → send to dashboard
+  if (user && (isAuthPage || isRoot)) {
     return NextResponse.redirect(new URL('/dashboard', request.url))
   }
 
@@ -43,5 +45,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|api).*)'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|api/|.*\\..*).*)'],
 }
